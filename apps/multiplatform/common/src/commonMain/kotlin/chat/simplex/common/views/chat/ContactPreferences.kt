@@ -181,7 +181,7 @@ private fun TimedMessagesFeatureSection(
       generalGetString(MR.strings.chat_preferences_you_allow),
       checked = allowFeature.value,
     ) { allow ->
-      onSelected(allow, if (allow) featuresAllowed.timedMessagesTTL ?: 86400 else null)
+      onSelected(allow, if (allow) featuresAllowed.timedMessagesTTL ?: X017_DISAPPEARING_TTLS.first() else null)
     }
     InfoRow(
       generalGetString(MR.strings.chat_preferences_contact_allows),
