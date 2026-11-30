@@ -15,6 +15,7 @@ Each change made for X 0.17 is listed here, so the fork can be compared with the
 | `apps/multiplatform/android/src/main/res/drawable/ic_ten_foreground.xml`, `values/ten_icon.xml` | new: temporary icon (letter «Т» on graphite), not the final logo |
 | `scripts/ci/android/smoke-test.sh`, `scripts/ci/android/ui` | package from `APP_PACKAGE`, default `ru.ten.x017`; prefs file name kept (it is a constant in the app, not the package) |
 | `.github/workflows/android-emu.yml` | the released-SimpleX job runs its smoke test with `APP_PACKAGE=chat.simplex.app` |
+| `.github/workflows/android-emu.yml` | `-Pandroid.injected.testOnly=false` for the app build, so the APK installs on a phone, not only with `adb install -t`; step "Inspect APK" prints the manifest flags, signature and native library alignment |
 
 Not changed in this stage: Haskell core, protocols, servers, the in-app texts that mention SimpleX, the splash and in-app logo.
 
