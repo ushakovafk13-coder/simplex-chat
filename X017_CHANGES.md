@@ -65,7 +65,21 @@ No change of the protocol: the TTL already travels in the message (`ttl` of `x.m
 
 ### Not done
 
-- Stage 6 «Чёрная комната»: not started. It needs its own design document (ROADMAP.md), and doing it overnight half-way would risk the working build.
+- Stage 6 was not done in this round; see «Stage 6» below.
+
+## Stage 6: «Чёрная комната», and disappearing times without a custom value (01.12.2026)
+
+No core or protocol changes. Design: BLACK_ROOM.md in the project files; limitations: KNOWN_LIMITATIONS.md, L6.
+
+| File | Change |
+|---|---|
+| `common/.../views/x017/X017BlackRoom.kt` | the room: a two-member group marked `x017room:v1;dur=<sec>[;end=<epoch>]` in its description; timed messages on with the room duration, voice, direct messages, SimpleX links and history off; the owner writes `end` when the member has joined; a ticker every 3 s closes expired rooms and unaccepted invitations after 1 h; on close the owner deletes the group (members are notified), the member leaves and deletes it; black theme; bar with remaining time and «Завершить»; unsafe file types refused |
+| `common/.../model/SimpleXAPI.kt` | `processReceivedMsg` passes each event to `X017BlackRoom.onEvent` |
+| `common/.../views/chat/ChatInfoView.kt` | contact info: «Чёрная комната» with a 5/15/20/30 min choice |
+| `common/.../views/chat/ChatView.kt` | room chats use the black theme and show the room bar above the compose field |
+| `common/.../views/chat/ComposeView.kt` | a picked file is refused in a room when its type is unsafe |
+| `common/.../views/helpers/CustomTimePicker.kt` | no «custom» entry in the disappearing-time dropdown |
+| `common/.../views/chat/ContactPreferences.kt`, `group/GroupPreferences.kt` | the default time when turning disappearing messages on is 5 min instead of 1 day |
 
 ## Fork settings (GitHub, not in the code)
 
