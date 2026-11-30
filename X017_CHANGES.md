@@ -17,3 +17,15 @@ Each change made for X 0.17 is listed here, so the fork can be compared with the
 | `.github/workflows/android-emu.yml` | the released-SimpleX job runs its smoke test with `APP_PACKAGE=chat.simplex.app` |
 
 Not changed in this stage: Haskell core, protocols, servers, the in-app texts that mention SimpleX, the splash and in-app logo.
+
+## Fork settings (GitHub, not in the code)
+
+Disabled in the fork's Actions settings on 30.11.2026, because they only work in the SimpleX repository and fail here:
+
+| Workflow | Why |
+|---|---|
+| `cla.yml` (CLA Assistant) | writes signatures to `simplex-chat/cla`, needs a SimpleX token |
+| `packages.yml` | builds the Node.js/Python packages, not part of ТЕНЬ |
+| `web.yml` | deploys the SimpleX website |
+
+Turn one back on: Actions → the workflow → Enable workflow. `android-emu.yml` (APK build) and `build.yml` (checks of the changed code) stay on.
