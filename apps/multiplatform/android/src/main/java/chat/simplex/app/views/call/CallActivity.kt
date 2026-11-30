@@ -61,6 +61,8 @@ class CallActivity: ComponentActivity(), ServiceConnection {
   override fun onCreate(savedInstanceState: Bundle?) {
     applyAppLocale(appPrefs.appLanguage)
     super.onCreate(savedInstanceState)
+    // ТЕНЬ (X 0.17), D10: calls are protected from screenshots too
+    window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
     callActivity = WeakReference(this)
     when (intent?.action) {
       AcceptCallAction -> {
