@@ -37,7 +37,7 @@ import Data.Maybe (fromMaybe, isJust, isNothing)
 import Data.Text (Text)
 import qualified Data.Text as T
 import Data.Text.Encoding (decodeLatin1, encodeUtf8)
-import Data.Time.Clock (NominalDiffTime, UTCTime, diffUTCTime, nominalDay)
+import Data.Time.Clock (NominalDiffTime, UTCTime, addUTCTime, diffUTCTime, nominalDay)
 import Data.Type.Equality
 import Data.Typeable (Typeable)
 import GHC.TypeLits (ErrorMessage (ShowType, type (:<>:)), TypeError)
@@ -605,6 +605,17 @@ rcvGroupCITimed = rcvCITimed_ . groupTimedTTL
 
 rcvCITimed_ :: Maybe (Maybe Int) -> Maybe Int -> Maybe CITimed
 rcvCITimed_ chatTTL itemTTL = (`CITimed` Nothing) <$> (chatTTL >> itemTTL)
+
+-- ТЕНЬ (X 0.17), D3: the receiver's timer counts from the time the server received the message, not from reading it
+rcvCITimedFrom :: UTCTime -> Maybe CITimed -> Maybe CITimed
+rcvCITimedFrom brokerTs = fmap $ \case
+  CITimed {ttl, deleteAt = Nothing} -> CITimed {ttl, deleteAt = Just $ addUTCTime (realToFrac ttl) brokerTs}
+  t -> t
+
+rcvCITimedExpired :: UTCTime -> UTCTime -> Maybe CITimed -> Bool
+rcvCITimedExpired now brokerTs t_ = case rcvCITimedFrom brokerTs t_ of
+  Just CITimed {deleteAt = Just t} -> t <= now
+  _ -> False
 
 data CIQuote (c :: ChatType) = CIQuote
   { chatDir :: CIQDirection c,

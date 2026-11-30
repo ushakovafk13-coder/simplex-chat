@@ -5671,11 +5671,12 @@ data class TimedMessagesPreference(
   val ttl: Int? = null
 ): ChatPreference {
   companion object {
+    // ТЕНЬ (X 0.17), D3: disappearing messages last 5, 15, 20 or 30 minutes
     val ttlValues: List<Int?>
-      get() = listOf(600, 3600, 86400, 7 * 86400, 30 * 86400, 3 * 30 * 86400, null)
+      get() = X017_DISAPPEARING_TTLS + listOf(null)
 
     val profileLevelTTLValues: List<Int?>
-      get() = listOf(7 * 86400, 30 * 86400, 3 * 30 * 86400, null)
+      get() = X017_DISAPPEARING_TTLS + listOf(null)
   }
 }
 
@@ -5908,6 +5909,8 @@ sealed class CustomTimeUnit {
     }
   }
 }
+
+val X017_DISAPPEARING_TTLS: List<Int> = listOf(5 * 60, 15 * 60, 20 * 60, 30 * 60)
 
 fun timeText(seconds: Int?): String {
   if (seconds == null) {

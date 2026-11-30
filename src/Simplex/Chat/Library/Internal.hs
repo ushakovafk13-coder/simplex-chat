@@ -3046,10 +3046,10 @@ ciContentNoParse :: CIContent 'MDRcv -> (CIContent 'MDRcv, (Text, ParsedMarkdown
 ciContentNoParse content = (content, (ciContentToText content, ParsedMarkdown Nothing Nothing))
 
 saveRcvChatItem' :: (ChatTypeI c, ChatTypeQuotable c) => User -> ChatDirection c 'MDRcv -> RcvMessage -> Maybe SharedMsgId -> UTCTime -> (CIContent 'MDRcv, (Text, ParsedMarkdown)) -> Maybe (CIFile 'MDRcv) -> Maybe CITimed -> Bool -> Map MemberName MsgMention -> CM (ChatItem c 'MDRcv, ChatInfo c)
-saveRcvChatItem' user cd msg@RcvMessage {chatMsgEvent, msgSigned, forwardedByMember} sharedMsgId_ brokerTs (content, ts@(_, ParsedMarkdown ft_ _)) ciFile itemTimed live mentions = do
+saveRcvChatItem' user cd msg@RcvMessage {chatMsgEvent, msgSigned, forwardedByMember} sharedMsgId_ brokerTs (content, ts@(_, ParsedMarkdown ft_ _)) ciFile itemTimed_ live mentions = do
   createdAt <- liftIO getCurrentTime
   cxt <- chatStoreCxt
-  withStore' $ \db -> do
+  r@(ci, _) <- withStore' $ \db -> do
     (mentions' :: Map MemberName CIMention, userMention) <- case toChatInfo cd of
       GroupChat g@GroupInfo {membership} _ -> groupMentions db g membership
       _ -> pure (M.empty, False)
@@ -3067,7 +3067,12 @@ saveRcvChatItem' user cd msg@RcvMessage {chatMsgEvent, msgSigned, forwardedByMem
       GroupChat g _ | not (null mentions') -> createGroupCIMentions db g ci mentions'
       _ -> pure ci
     pure (ci', cInfo')
+  -- ТЕНЬ (X 0.17), D3: the timer of a received item runs from the server's receive time
+  forM_ ((,) <$> chatInfoToRef (toChatInfo cd) <*> (itemTimed >>= timedDeleteAt')) $ \(chatRef, deleteAt) ->
+    startProximateTimedItemThread user (chatRef, chatItemId' ci) deleteAt
+  pure r
   where
+    itemTimed = rcvCITimedFrom brokerTs itemTimed_
     groupMentions db g membership = do
       mentions' <- getRcvCIMentions db user g ft_ mentions
       -- messages of blocked members are hidden, they should not mention user
