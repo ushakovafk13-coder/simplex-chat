@@ -5965,7 +5965,8 @@ enum class NotificationPreviewMode {
   MESSAGE, CONTACT, HIDDEN;
 
   companion object {
-    val default: NotificationPreviewMode = MESSAGE
+    // ТЕНЬ (X 0.17): neither the sender nor the text is shown by default
+    val default: NotificationPreviewMode = HIDDEN
   }
 }
 

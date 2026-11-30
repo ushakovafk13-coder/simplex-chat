@@ -199,11 +199,7 @@ private fun ModalData.NewChatSheetLayout(
       stringResource(MR.strings.create_group_button),
       createGroup,
     ),
-    Triple(
-      painterResource(MR.images.ic_bigtop_updates),
-      stringResource(MR.strings.create_channel_button),
-      createChannel,
-    )
+    // ТЕНЬ (X 0.17), D5: public channels are not available
   )
 
   @Composable

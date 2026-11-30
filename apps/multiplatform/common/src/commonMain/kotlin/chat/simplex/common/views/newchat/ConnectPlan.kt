@@ -87,6 +87,12 @@ private suspend fun planAndConnectTask(
       val label = if (it.nameType == SimplexNameType.publicGroup) MR.strings.connect_plan_join_name else MR.strings.connect_plan_connect_to_name
       generalGetString(label).format(it.shortStr)
     }
+    // ТЕНЬ (X 0.17), D5: new contacts only by a one-time invitation, public addresses are refused
+    if (connectionPlan is ConnectionPlan.ContactAddress && connectionPlan.contactAddressPlan is ContactAddressPlan.Ok) {
+      AlertManager.privacySensitive.showAlertMsg(X017_ADDRESS_REFUSED_TITLE, X017_ADDRESS_REFUSED_TEXT)
+      cleanup()
+      return completable
+    }
     when (connectionPlan) {
       is ConnectionPlan.InvitationLink -> when (connectionPlan.invitationLinkPlan) {
         is InvitationLinkPlan.Ok ->
@@ -808,3 +814,7 @@ fun ownerVerificationMessage(ov: OwnerVerification?): String? = when (ov) {
   is OwnerVerification.Failed -> String.format(generalGetString(MR.strings.owner_verification_failed), ov.reason)
   null -> null
 }
+
+// ТЕНЬ (X 0.17), D5: the app is Russian-only, so these texts are not translated
+const val X017_ADDRESS_REFUSED_TITLE = "Только по приглашению"
+const val X017_ADDRESS_REFUSED_TEXT = "В ТЕНЬ нельзя подключиться по публичному адресу. Попросите собеседника создать одноразовое приглашение и отсканируйте его QR-код."

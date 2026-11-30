@@ -17,16 +17,6 @@ actual fun PrivacyDeviceSection(
 ) {
   SectionView(stringResource(MR.strings.settings_section_title_device)) {
     ChatLockItem(showSettingsModal, setPerformLA)
-    val context = LocalContext.current
-    SettingsPreferenceItem(painterResource(MR.images.ic_visibility_off), stringResource(MR.strings.protect_app_screen), ChatModel.controller.appPrefs.privacyProtectScreen) { on ->
-      if (on) {
-        (context as? FragmentActivity)?.window?.setFlags(
-          WindowManager.LayoutParams.FLAG_SECURE,
-          WindowManager.LayoutParams.FLAG_SECURE
-        )
-      } else {
-        (context as? FragmentActivity)?.window?.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-      }
-    }
+    // ТЕНЬ (X 0.17), D10: screen protection cannot be turned off, so the switch is not shown
   }
 }

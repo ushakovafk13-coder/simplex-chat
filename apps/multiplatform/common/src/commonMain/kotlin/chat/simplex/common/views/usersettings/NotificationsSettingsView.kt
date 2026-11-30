@@ -119,13 +119,7 @@ private fun notificationModes(): List<ValueTitleDesc<NotificationsMode>> {
 // preview mode, name, description
 fun notificationPreviewModes(): List<ValueTitleDesc<NotificationPreviewMode>> {
   val res = ArrayList<ValueTitleDesc<NotificationPreviewMode>>()
-  res.add(
-    ValueTitleDesc(
-      NotificationPreviewMode.MESSAGE,
-      generalGetString(MR.strings.notification_preview_mode_message),
-      AnnotatedString(generalGetString(MR.strings.notification_preview_mode_message_desc)),
-    )
-  )
+  // ТЕНЬ (X 0.17): the mode with message text is removed
   res.add(
     ValueTitleDesc(
       NotificationPreviewMode.CONTACT,

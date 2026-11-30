@@ -235,7 +235,8 @@ class AppPreferences {
   /** after importing new database, this flag will be set and unset only after importing app settings in [initChatController] */
   val shouldImportAppSettings = mkBoolPreference(SHARED_PREFS_SHOULD_IMPORT_APP_SETTINGS, false)
 
-  val currentTheme = mkStrPreference(SHARED_PREFS_CURRENT_THEME, DefaultTheme.SYSTEM_THEME_NAME)
+  // ТЕНЬ (X 0.17), D13: the graphite (dark) theme is the default
+  val currentTheme = mkStrPreference(SHARED_PREFS_CURRENT_THEME, DefaultTheme.DARK.themeName)
   val systemDarkTheme = mkStrPreference(SHARED_PREFS_SYSTEM_DARK_THEME, DefaultTheme.DARK.themeName)
   val currentThemeIds = mkMapPreference(SHARED_PREFS_CURRENT_THEME_IDs, mapOf(), encode = {
     json.encodeToString(MapSerializer(String.serializer(), String.serializer()), it)
@@ -5671,11 +5672,12 @@ data class TimedMessagesPreference(
   val ttl: Int? = null
 ): ChatPreference {
   companion object {
+    // ТЕНЬ (X 0.17), D3: disappearing messages last 5, 15, 20 or 30 minutes
     val ttlValues: List<Int?>
-      get() = listOf(600, 3600, 86400, 7 * 86400, 30 * 86400, 3 * 30 * 86400, null)
+      get() = X017_DISAPPEARING_TTLS + listOf(null)
 
     val profileLevelTTLValues: List<Int?>
-      get() = listOf(7 * 86400, 30 * 86400, 3 * 30 * 86400, null)
+      get() = X017_DISAPPEARING_TTLS + listOf(null)
   }
 }
 
@@ -5908,6 +5910,8 @@ sealed class CustomTimeUnit {
     }
   }
 }
+
+val X017_DISAPPEARING_TTLS: List<Int> = listOf(5 * 60, 15 * 60, 20 * 60, 30 * 60)
 
 fun timeText(seconds: Int?): String {
   if (seconds == null) {

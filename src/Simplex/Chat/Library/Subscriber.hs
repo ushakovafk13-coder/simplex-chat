@@ -1977,9 +1977,12 @@ processAgentMessageConn cxt user@User {userId} entity gks_ corrId agentConnId ag
           let MsgContainer {ttl = itemTTL, live = live_} = mc
               timed_ = rcvContactCITimed ct itemTTL
               live = fromMaybe False live_
-          file_ <- processFileInvitation fInv_ content (rcvDirectFileProhibited ct) $ \db -> createRcvFileTransfer db userId ct
-          newChatItem (CIRcvMsgContent content, msgContentTexts content) (snd <$> file_) timed_ live
-          autoAcceptFile file_
+          now <- liftIO getCurrentTime
+          -- ТЕНЬ (X 0.17), D3: a disappearing message that expired before it arrived is not shown
+          unless (rcvCITimedExpired now brokerTs timed_) $ do
+            file_ <- processFileInvitation fInv_ content (rcvDirectFileProhibited ct) $ \db -> createRcvFileTransfer db userId ct
+            newChatItem (CIRcvMsgContent content, msgContentTexts content) (snd <$> file_) timed_ live
+            autoAcceptFile file_
       where
         brokerTs = metaBrokerTs msgMeta
         newChatItem content ciFile_ timed_ live = do
@@ -2307,9 +2310,12 @@ processAgentMessageConn cxt user@User {userId} entity gks_ corrId agentConnId ag
           let mentions' = if maybe False memberBlocked m' then M.empty else mentions
           saveRcvCI gInfo' m' scopeInfo (CIRcvMsgContent content, ts) (snd <$> file_) (timed_ gInfo') False mentions'
         createContentItem gInfo' m' scopeInfo = do
-          file_ <- processFileInv gInfo' m'
-          newChatItem gInfo' m' scopeInfo (CIRcvMsgContent content, ts) (snd <$> file_) (timed_ gInfo') live'
-          unless (maybe False memberBlocked m') $ autoAcceptFile file_
+          now <- liftIO getCurrentTime
+          -- ТЕНЬ (X 0.17), D3: a disappearing message that expired before it arrived is not shown
+          unless (rcvCITimedExpired now brokerTs (timed_ gInfo')) $ do
+            file_ <- processFileInv gInfo' m'
+            newChatItem gInfo' m' scopeInfo (CIRcvMsgContent content, ts) (snd <$> file_) (timed_ gInfo') live'
+            unless (maybe False memberBlocked m') $ autoAcceptFile file_
         processFileInv gInfo' m' =
           let fileMember_ = if sentAsGroup then Nothing else m'
            in processFileInvitation fInv_ content (rcvGroupFileProhibited gInfo' m' sentAsGroup) $ \db -> createRcvGroupFileTransfer db userId gInfo' fileMember_ FTNormal sharedMsgId_
