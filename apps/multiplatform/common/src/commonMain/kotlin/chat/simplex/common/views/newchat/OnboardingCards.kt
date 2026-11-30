@@ -413,12 +413,13 @@ fun ConnectOnboardingView() {
                 imageName = MR.images.card_create_your_public_address_alpha,
                 imageNameLight = MR.images.card_create_your_public_address_alpha_light,
                 icon = MR.images.ic_qr_code,
-                title = stringResource(if (chatModel.userAddress.value != null) MR.strings.your_public_address else MR.strings.create_your_public_address),
-                subtitle = stringResource(MR.strings.for_anyone_to_reach_you),
+                // ТЕНЬ (X 0.17), D5: no public address, the card scans an invitation instead
+                title = stringResource(MR.strings.scan_paste_link),
+                subtitle = stringResource(MR.strings.create_1_time_link),
                 labelHeightRatio = 0.195f,
                 onClick = cardClickOverride ?: {
                   ModalManager.start.showModalCloseable { close ->
-                    UserAddressView(chatModel = chatModel, shareViaProfile = false, autoCreateAddress = true, onboarding = true, close = close)
+                    NewChatView(chatModel.currentRemoteHost.value, NewChatOption.CONNECT, onboarding = true, close = close)
                   }
                 }
               )
