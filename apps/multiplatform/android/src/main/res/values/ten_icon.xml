@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- X 0.17: graphite background of the temporary ТЕНЬ launcher icon -->
+<resources>
+    <color name="ten_icon_background">#2B2E33</color>
+</resources>
