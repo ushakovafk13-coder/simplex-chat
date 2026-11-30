@@ -74,6 +74,8 @@ fun AppScreen() {
           }) {
             MainScreen()
           }
+          // ТЕНЬ (X 0.17), D13: splash over the app at start
+          chat.simplex.common.views.x017.X017Splash()
         }
       }
     }

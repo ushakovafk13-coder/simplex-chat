@@ -667,13 +667,17 @@ val DEFAULT_MIN_CENTER_MODAL_WIDTH = 590.dp
 val DEFAULT_END_MODAL_WIDTH = 388.dp
 val DEFAULT_MAX_IMAGE_WIDTH = 500.dp
 
+// ТЕНЬ (X 0.17), D13: «Графит» — graphite background, white text, no bright accents
+val X017Graphite = Color(0xFF1B1C1F)
+val X017GraphiteSurface = Color(0xFF26282C)
+val X017Silver = Color(0xFFC9CCD2)
 val DarkColorPalette = darkColors(
-  primary = SimplexBlue,  // If this value changes also need to update #0088ff in string resource files
-  primaryVariant = SimplexBlue,
+  primary = X017Silver,
+  primaryVariant = X017Silver,
   secondary = HighOrLowlight,
   secondaryVariant = DarkGray,
-//  background = Color.Black,
-  surface = Color(0xFF222222),
+  background = X017Graphite,
+  surface = X017GraphiteSurface,
 //  background = Color(0xFF121212),
   error = Color.Red,
   onBackground = Color(0xFFFFFBFA),
@@ -681,12 +685,12 @@ val DarkColorPalette = darkColors(
 //  onError: Color = Color.Black,
 )
 val DarkColorPaletteApp = AppColors(
-  title = SimplexBlue,
-  primaryVariant2 = Color(0xFF18262E),
-  sentMessage = Color(0xFF18262E),
-  sentQuote = Color(0xFF1D3847),
-  receivedMessage = Color(0xff262627),
-  receivedQuote = Color(0xff373739),
+  title = Color(0xFFE6E7EA),
+  primaryVariant2 = Color(0xFF34373C),
+  sentMessage = Color(0xFF34373C),
+  sentQuote = Color(0xFF42454B),
+  receivedMessage = Color(0xFF26282C),
+  receivedQuote = Color(0xFF33353A),
 )
 
 val LightColorPalette = lightColors(

@@ -89,3 +89,7 @@ apps/android/app/release
 apps/multiplatform/.kotlin/sessions
 # anywhere in the tree: this file holds a real BTCPay api_key and webhook_secret
 badge_service.ini
+
+# ТЕНЬ (X 0.17): fetched at build time by scripts/x017/fetch-font.sh
+apps/multiplatform/common/src/commonMain/moko-resources/fonts/Unbounded-Medium.ttf
+apps/multiplatform/android/src/main/assets/licenses/
