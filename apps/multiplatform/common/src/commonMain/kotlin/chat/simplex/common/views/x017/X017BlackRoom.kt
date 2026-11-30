@@ -1,5 +1,6 @@
 package chat.simplex.common.views.x017
 
+import SectionItemView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.MaterialTheme
@@ -20,7 +21,7 @@ import chat.simplex.common.ui.theme.*
 import chat.simplex.common.views.chatlist.openGroupChat
 import chat.simplex.common.views.helpers.*
 import chat.simplex.common.views.usersettings.SettingsActionItem
-import chat.simplex.res.MR
+import chat.simplex.res.*
 import dev.icerock.moko.resources.compose.painterResource
 import kotlinx.coroutines.*
 import kotlinx.datetime.Clock
@@ -295,7 +296,7 @@ private fun showX017RoomDurations(rhId: Long?, contact: Contact, close: () -> Un
         }
       }
       SectionItemView({ AlertManager.shared.hideAlert() }) {
-        Text(generalGetString(MR.strings.cancel_verb), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = MaterialTheme.colors.primary)
+        Text("Отмена", Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = MaterialTheme.colors.primary)
       }
     }
   }
