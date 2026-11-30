@@ -20,6 +20,53 @@ Each change made for X 0.17 is listed here, so the fork can be compared with the
 
 Not changed in this stage: Haskell core, protocols, servers, the in-app texts that mention SimpleX, the splash and in-app logo.
 
+## Stages 3, 4, 5, 7 (branch `x017-features`, 30.11.2026, overnight by the owner's instruction)
+
+### Stage 3. Disappearing messages (D3)
+
+| File | Change |
+|---|---|
+| `src/Simplex/Chat/Messages.hs` | `rcvCITimedFrom`: a received timed item gets `deleteAt` = server receive time (`brokerTs`) + TTL, instead of no timer until it is read; `rcvCITimedExpired` |
+| `src/Simplex/Chat/Library/Internal.hs` | `saveRcvChatItem'` stores received timed items with that `deleteAt` and starts their deletion timer |
+| `src/Simplex/Chat/Library/Subscriber.hs` | a new direct or group message whose timer expired before it arrived is not saved or shown (`x.msg.new`) |
+| `apps/multiplatform/.../model/SimpleXAPI.kt` | `X017_DISAPPEARING_TTLS` = 5, 15, 20, 30 min; chat and profile timer lists use only these values (and «off») |
+| `apps/multiplatform/.../views/chat/SendMsgView.kt` | the long-press «send disappearing message» menu offers 5 / 15 / 20 / 30 min |
+
+No change of the protocol: the TTL already travels in the message (`ttl` of `x.msg.new`); only the receiver's local timer changes.
+
+### Stage 4. Screen and notifications (D10)
+
+| File | Change |
+|---|---|
+| `android/.../MainActivity.kt` | `FLAG_SECURE` always set (no screenshots or recording, blank in recent apps) |
+| `android/.../views/call/CallActivity.kt` | `FLAG_SECURE` on the call screen too |
+| `common/src/androidMain/.../PrivacySettings.android.kt` | the «protect app screen» switch removed: protection can't be turned off |
+| `android/.../model/NtfManager.android.kt`, `desktopMain/.../NtfManager.desktop.kt` | notification text is always «new message», never the message |
+| `common/.../model/ChatModel.kt` | default notification preview: hidden (no sender name) |
+| `common/.../usersettings/NotificationsSettingsView.kt` | the «show message text» mode removed from the choice |
+
+### Stage 5. Contacts only by invitation (D5)
+
+| File | Change |
+|---|---|
+| `common/.../newchat/ConnectPlan.kt` | a link to a public contact address is refused with «Только по приглашению»; one-time invitations and group links work |
+| `common/.../newchat/NewChatSheet.kt` | «create channel» removed |
+| `common/.../chatlist/UserPicker.kt` | «create SimpleX address» removed from the profile menu |
+| `common/.../newchat/OnboardingCards.kt` | the «create your public address» card opens the invitation scanner instead |
+
+### Stage 7. Look (D13)
+
+| File | Change |
+|---|---|
+| `common/.../ui/theme/Theme.kt` | dark palette → «Графит»: background #1B1C1F, panels #26282C, accents grey-white (#C9CCD2), no blue |
+| `common/.../model/SimpleXAPI.kt` | default theme: dark («Графит») instead of «system» |
+| `common/.../views/x017/X017Splash.kt`, `App.kt` | splash «Из тени»: ТЕНЬ in Unbounded 500, grey #A3A6AC with a layered shadow, comes out of a blur in 2.4 s, once per app start |
+| `scripts/x017/fetch-font.sh`, `.github/workflows/android-emu.yml`, `.gitignore` | the Unbounded font (SIL OFL 1.1) and its licence are downloaded from the Google Fonts repository at build time and packed into the APK (`assets/licenses/Unbounded-OFL.txt`) |
+
+### Not done
+
+- Stage 6 «Чёрная комната»: not started. It needs its own design document (ROADMAP.md), and doing it overnight half-way would risk the working build.
+
 ## Fork settings (GitHub, not in the code)
 
 Disabled in the fork's Actions settings on 30.11.2026, because they only work in the SimpleX repository and fail here:
