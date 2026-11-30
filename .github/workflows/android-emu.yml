@@ -491,6 +491,8 @@ jobs:
         run: scripts/ci/android/emulator.sh start "$RUNNER_TEMP/smoke-test"
 
       - name: Run smoke test
+        env:
+          APP_PACKAGE: chat.simplex.app
         run: scripts/ci/android/smoke-test.sh "$RUNNER_TEMP/release/simplex-aarch64.apk" "$RUNNER_TEMP/smoke-test" onboarding
 
       - name: Upload smoke test results
