@@ -37,6 +37,7 @@ import chat.simplex.common.views.chat.group.hostFromRelayLink
 import chat.simplex.common.views.chat.group.relayConnStatus
 import chat.simplex.common.views.chat.item.*
 import chat.simplex.common.views.helpers.*
+import chat.simplex.common.views.x017.*
 import chat.simplex.common.views.newchat.RelayProgressIndicator
 import chat.simplex.common.views.newchat.RelayStatusIndicator
 import chat.simplex.common.views.newchat.noShownBadge
@@ -345,7 +346,7 @@ fun MutableState<ComposeState>.processPickedFile(uri: URI?, text: String?) {
     val fileSize = getFileSize(uri)
     if (fileSize != null && fileSize <= maxFileSize) {
       val fileName = getFileName(uri)
-      if (fileName != null) {
+      if (fileName != null && X017BlackRoom.fileAllowedInCurrentChat(fileName)) {
         value = value.copy(message = if (text != null) ComposeMessage(text) else value.message, preview = ComposePreview.FilePreview(fileName, uri))
       }
     } else if (fileSize != null) {

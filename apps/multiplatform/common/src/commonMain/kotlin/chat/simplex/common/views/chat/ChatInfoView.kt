@@ -37,6 +37,7 @@ import chat.simplex.common.model.ChatController.appPrefs
 import chat.simplex.common.model.ChatModel.controller
 import chat.simplex.common.ui.theme.*
 import chat.simplex.common.views.helpers.*
+import chat.simplex.common.views.x017.*
 import chat.simplex.common.views.usersettings.*
 import chat.simplex.common.platform.*
 import chat.simplex.common.views.chat.group.ChatTTLOption
@@ -598,6 +599,7 @@ fun ChatInfoLayout(
           VerifyCodeButton(contact.verified, verifyClicked)
         }
         ContactPreferencesButton(openPreferences)
+        X017BlackRoomButton(chat.remoteHostId, contact, close)
         SendReceiptsOption(currentUser, sendReceipts, setSendReceipts)
         if (cStats != null && cStats.ratchetSyncAllowed) {
           SynchronizeConnectionButton(syncContactConnection)

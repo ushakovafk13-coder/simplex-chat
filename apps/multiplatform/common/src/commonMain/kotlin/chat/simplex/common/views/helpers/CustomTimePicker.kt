@@ -92,8 +92,8 @@ fun DropdownCustomTimePickerSettingRow(
 ) {
   fun getValues(selectedValue: Int?): List<DropdownSelection> =
     dropdownValues.map { DropdownSelection.DropdownValue(it) } +
-        (if (dropdownValues.contains(selectedValue)) listOf() else listOf(DropdownSelection.DropdownValue(selectedValue))) +
-        listOf(DropdownSelection.Custom)
+        (if (dropdownValues.contains(selectedValue)) listOf() else listOf(DropdownSelection.DropdownValue(selectedValue)))
+  // ТЕНЬ (X 0.17), D3: only 5/15/20/30 minutes, no custom time
 
   val dropdownSelection: MutableState<DropdownSelection> = remember { mutableStateOf(DropdownSelection.DropdownValue(selection.value)) }
   val values: MutableState<List<DropdownSelection>> = remember { mutableStateOf(getValues(selection.value)) }

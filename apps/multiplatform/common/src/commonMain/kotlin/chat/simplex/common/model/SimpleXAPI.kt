@@ -2965,6 +2965,7 @@ object ChatController {
     fun active(user: UserLike): Boolean = activeUser(rhId, user)
     chatModel.addTerminalItem(TerminalItem.resp(rhId, msg))
     val r = msg.result
+    chat.simplex.common.views.x017.X017BlackRoom.onEvent(rhId, r, ::active)
     when (r) {
       is CR.ContactDeletedByContact -> {
         if (active(r.user) && r.contact.directOrUsed) {
