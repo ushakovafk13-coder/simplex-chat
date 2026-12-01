@@ -290,6 +290,9 @@ panic_test() {
       sleep 2
       "$ui" key 7 8 9 0 ENTER
       step=done
+    elif [ "$step" = done ] && "$ui" find "Enter Passcode" > /dev/null 2>&1; then
+      "$ui" key 1 9 8 7 ENTER
+      sleep 2
     elif "$ui" find "Accept" > /dev/null 2>&1; then
       "$ui" click-text "Accept"
     fi
