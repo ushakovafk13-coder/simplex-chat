@@ -63,6 +63,7 @@ import chat.simplex.common.views.usersettings.UserAddressView
 import chat.simplex.common.views.usersettings.networkAndServers.UsageConditionsView
 import chat.simplex.common.views.usersettings.showAddShortLinkAlert
 import chat.simplex.res.*
+import chat.simplex.common.views.x017.X017_NO_SIMPLEX_PROMO
 import dev.icerock.moko.resources.ImageResource
 import dev.icerock.moko.resources.StringResource
 import kotlin.math.absoluteValue
@@ -1086,6 +1087,8 @@ fun setLastVersionDefault(m: ChatModel) {
 fun shouldShowWhatsNew(m: ChatModel): Boolean {
   val v = m.controller.appPrefs.whatsNewVersion.get()
   setLastVersionDefault(m)
+  // X 0.17: SimpleX release notes are not shown
+  if (X017_NO_SIMPLEX_PROMO) return false
   return v != lastVersion
 }
 
@@ -1127,6 +1130,8 @@ else
 // Google Play policy restricts promoting investments, so Play builds only show it in the US
 @Composable
 fun crowdfundingAvailable(): Boolean {
+  // X 0.17: no SimpleX crowdfunding in ТЕНЬ
+  if (X017_NO_SIMPLEX_PROMO) return false
   if (!platform.androidIsPlayStoreBuild) return true
   if (androidPlayStoreCountry.value == null) {
     LaunchedEffect(Unit) {
