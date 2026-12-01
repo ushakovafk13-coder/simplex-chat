@@ -237,3 +237,78 @@ private fun X017WideButton(icon: Painter, text: String, primary: Boolean, onClic
     Text(text, color = ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
   }
 }
+
+/** Contact card: the Black Room is a black block with the room lengths as chips. */
+@Composable
+fun X017BlackRoomCard(rhId: Long?, contact: chat.simplex.common.model.Contact, close: () -> Unit) {
+  Column(
+    Modifier
+      .padding(horizontal = DEFAULT_PADDING)
+      .fillMaxWidth()
+      .clip(X017GlassShape)
+      .background(Color.Black)
+      .border(1.dp, X017GlassEdge, X017GlassShape)
+      .padding(16.dp)
+  ) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      Icon(painterResource(MR.images.ic_timer), null, Modifier.size(20.dp), tint = Color.White)
+      Spacer(Modifier.width(8.dp))
+      Text(X017BlackRoom.NAME, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+    }
+    Spacer(Modifier.height(6.dp))
+    Text(
+      "Собеседник получит приглашение. Таймер пойдёт, когда войдёте оба. Потом всё в комнате удалится у обоих.",
+      color = X017GlassMute, fontSize = 13.sp, lineHeight = 18.sp
+    )
+    Spacer(Modifier.height(12.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      X017BlackRoom.DURATIONS.forEach { d ->
+        Box(
+          Modifier
+            .weight(1f)
+            .height(40.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color(0x1FFFFFFF))
+            .clickable {
+              close()
+              X017BlackRoom.create(rhId, contact, d)
+            },
+          contentAlignment = Alignment.Center
+        ) {
+          Text("${d / 60} мин", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+        }
+      }
+    }
+  }
+}
+
+/** Settings: the profile in a glass card, with the invite QR one tap away. */
+@Composable
+fun X017ProfileCard() {
+  val user = chatModel.currentUser.value ?: return
+  Row(
+    Modifier
+      .padding(horizontal = DEFAULT_PADDING, vertical = 8.dp)
+      .fillMaxWidth()
+      .x017Glass()
+      .padding(14.dp),
+    verticalAlignment = Alignment.CenterVertically
+  ) {
+    ProfileImage(52.dp, user.image)
+    Spacer(Modifier.width(12.dp))
+    Column(Modifier.weight(1f)) {
+      Text(user.displayName, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+      Text("Вас найдут только по приглашению", color = X017GlassMute, fontSize = 13.sp, maxLines = 1)
+    }
+    Box(
+      Modifier
+        .size(44.dp)
+        .clip(CircleShape)
+        .background(X017GlassStrong)
+        .clickable { x017ShowInvite() },
+      contentAlignment = Alignment.Center
+    ) {
+      Icon(painterResource(MR.images.ic_qr_code), "Мой QR-код", Modifier.size(22.dp), tint = X017GlassOnStrong)
+    }
+  }
+}

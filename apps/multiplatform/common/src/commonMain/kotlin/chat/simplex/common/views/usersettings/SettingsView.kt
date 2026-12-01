@@ -38,7 +38,7 @@ import chat.simplex.common.views.onboarding.WhatsNewView
 import chat.simplex.common.views.onboarding.crowdfundingAvailable
 import chat.simplex.common.views.usersettings.networkAndServers.NetworkAndServersView
 import chat.simplex.res.*
-import chat.simplex.common.views.x017.X017AboutView
+import chat.simplex.common.views.x017.*
 
 @Composable
 fun SettingsView(chatModel: ChatModel, setPerformLA: (Boolean) -> Unit, close: () -> Unit) {
@@ -101,6 +101,7 @@ fun SettingsLayout(
   val notificationsMode = remember { chatModel.controller.appPrefs.notificationsMode.state }
   ColumnWithScrollBar {
     AppBarTitle(stringResource(MR.strings.your_settings))
+    X017ProfileCard()
 
     // X 0.17: own menu without SimpleX help, news, support and investment items
     SectionView {
