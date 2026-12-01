@@ -38,8 +38,8 @@ PATH=${ANDROID_HOME:?ANDROID_HOME must be the SDK from install-sdk.sh}/platform-
 package=${APP_PACKAGE:-ru.ten.x017}
 prefs_file=chat.simplex.app.SIMPLEX_APP_PREFS.xml
 # the button that opens New chat, in the toolbar or floating, whenever the chat list shows
-# ТЕНЬ «Стекло»: the floating bar's «+» replaces the new chat button
-chat_list_button="Пригласить"
+# ТЕНЬ «Стекло»: the floating bar's «+» replaces the new chat button in the top layout; the reachable layout keeps it
+chat_list_buttons=("Пригласить" "Start new chat")
 state=${UI_STATE:-${RUNNER_TEMP:-/tmp}/ui}
 here=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$UI_OUT" "$state"
@@ -77,6 +77,18 @@ screen() {
 wait_for() {
   local text=$1 deadline=$((SECONDS + $2))
   until screen find "$text" 2> /dev/null; do
+    [ "$SECONDS" -lt "$deadline" ] || return 1
+    sleep 1
+  done
+}
+
+wait_for_any() {
+  local deadline=$((SECONDS + $1)) text
+  shift
+  while :; do
+    for text in "$@"; do
+      screen find "$text" 2> /dev/null && return 0
+    done
     [ "$SECONDS" -lt "$deadline" ] || return 1
     sleep 1
   done
@@ -163,7 +175,7 @@ start() {
 relaunch() {
   adb shell am force-stop "$package"
   launch
-  if ! wait_for "$chat_list_button" 90 > /dev/null; then
+  if ! wait_for_any 90 "${chat_list_buttons[@]}" > /dev/null; then
     echo "error: no chat list 90 s after the restart"
     return 1
   fi
