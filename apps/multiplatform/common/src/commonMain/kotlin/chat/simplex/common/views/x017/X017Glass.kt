@@ -312,3 +312,6 @@ fun X017ProfileCard() {
     }
   }
 }
+
+/** Chat list «Тишина»: the search field opens from the loupe in the toolbar. */
+val x017SearchOpen = androidx.compose.runtime.mutableStateOf(false)
