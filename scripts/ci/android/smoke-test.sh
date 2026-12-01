@@ -145,6 +145,9 @@ allow_notifications_and_accept() {
     if "$ui" find "Allow" > /dev/null 2>&1; then
       "$ui" shot notifications
       "$ui" click-text "Allow"
+    elif "$ui" find "Пароль на вход" > /dev/null 2>&1 || "$ui" find "Пароль паники" > /dev/null 2>&1; then
+      "$ui" shot passcode
+      "$ui" click-text "Cancel" 3 || "$ui" click-text "Отменить" 3 || true
     elif "$ui" find "Accept" > /dev/null 2>&1; then
       "$ui" shot network-commitments
       "$ui" click-text "Accept"
