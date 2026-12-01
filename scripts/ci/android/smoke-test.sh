@@ -29,6 +29,9 @@ export APP_PACKAGE=$package
 local_chat="seeded notes"
 # X 0.17: the app calls its links «ТЕНЬ» links (scripts/x017/rebrand_strings.py)
 search_field="Search or paste ТЕНЬ link"
+# ТЕНЬ «Стекло»: the first start asks only for a name; the empty chat list shows «Пока никого нет»
+first_button="Создать профиль"
+empty_chats="Пока никого нет"
 ui=$(dirname "$0")/ui
 fixtures=$(dirname "$0")/../../../tests/fixtures
 checks=$UI_OUT/checks.txt
@@ -122,7 +125,7 @@ back_to() {
 # the first screen: it is closed and noted, not failed.
 first_screen() {
   local deadline=$((SECONDS + 180))
-  until "$ui" find "Get started" > /dev/null 2>&1; do
+  until "$ui" find "$first_button" > /dev/null 2>&1; do
     app_running || return 1
     if "$ui" find "New in" > /dev/null 2>&1; then
       echo "NOTE the What's new sheet covered the first onboarding screen" | tee -a "$checks"
@@ -138,7 +141,7 @@ first_screen() {
 # system's battery dialog, each with "Allow". The conditions show for a moment between the two.
 allow_notifications_and_accept() {
   local deadline=$((SECONDS + 120))
-  until "$ui" find "Talk to someone" > /dev/null 2>&1; do
+  until "$ui" find "$empty_chats" > /dev/null 2>&1; do
     if "$ui" find "Allow" > /dev/null 2>&1; then
       "$ui" shot notifications
       "$ui" click-text "Allow"
@@ -231,8 +234,8 @@ test_server() {
 # A group of the user's own: without chats the chat list shows the onboarding pages, not the search field. The new
 # group's name field has the focus.
 create_local_chat() {
-  "$ui" click-text "Start new chat" 10
-  "$ui" click-text "Create group" 10
+  "$ui" click-text "Пригласить" 10
+  "$ui" click-text "Создать группу" 10
   "$ui" wait "Enter group name" 10
   "$ui" type "$local_chat"
   "$ui" wait "$local_chat" 10
@@ -330,18 +333,13 @@ if [ "$cases" = start ]; then
   exit 0
 fi
 
-"$ui" click-text "Get started"
-"$ui" click-text "Enter profile name" 30
+"$ui" click-text "Имя" 30
 "$ui" type citester
 "$ui" wait citester 10
 "$ui" shot profile-name
-"$ui" click-text "Create profile"
+"$ui" click-text "$first_button"
 
-"$ui" wait "Continue" 60
-"$ui" shot your-network
-"$ui" click-text "Continue"
-
-allow_notifications_and_accept || fail "no chat list 120 s after Your network"
+allow_notifications_and_accept || fail "no chat list 120 s after the name"
 "$ui" shot chat-list
 echo "onboarding reached the chat list $((SECONDS - started)) s after the start"
 
@@ -351,9 +349,9 @@ if [ "$cases" != onboarding ]; then
     test_server
   fi
   create_local_chat
-  check_layout reachable
-  "$ui" layout top
   check_layout top
+  "$ui" layout reachable
+  check_layout reachable
   send_images
 fi
 check "the app is running and logged no crash" app_running
