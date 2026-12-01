@@ -256,6 +256,55 @@ not_found() {
   ! "$ui" find "$1" > /dev/null 2>&1
 }
 
+# ТЕНЬ (X 0.17): from a cleared app, onboarding with a login passcode 1987 and a panic passcode 7890; after a restart the
+# panic passcode wipes the app back to its first screen, and the next start asks for no passcode.
+start_app() {
+  adb shell am force-stop "$package"
+  adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
+}
+
+panic_test() {
+  local deadline step=app
+  adb shell pm clear "$package" > /dev/null
+  start_app
+  first_screen || return 1
+  "$ui" click-text "Имя" 30
+  "$ui" type paniktester
+  "$ui" click-text "$first_button"
+  deadline=$((SECONDS + 150))
+  until "$ui" find "$empty_chats" > /dev/null 2>&1; do
+    if "$ui" find "Allow" > /dev/null 2>&1; then
+      "$ui" click-text "Allow"
+    elif [ "$step" = app ] && "$ui" find "Пароль на вход" > /dev/null 2>&1; then
+      "$ui" key 1 9 8 7 ENTER
+      sleep 2
+      "$ui" key 1 9 8 7 ENTER
+      step=panic
+    elif [ "$step" = panic ] && "$ui" find "Пароль паники" > /dev/null 2>&1; then
+      "$ui" shot panic-passcode
+      "$ui" key 7 8 9 0 ENTER
+      sleep 2
+      "$ui" key 7 8 9 0 ENTER
+      step=done
+    elif "$ui" find "Accept" > /dev/null 2>&1; then
+      "$ui" click-text "Accept"
+    fi
+    [ "$SECONDS" -lt "$deadline" ] || { echo "panic test: no chat list, passcode step $step"; return 1; }
+    sleep 1
+  done
+  [ "$step" = done ] || { echo "panic test: passcodes not set, step $step"; return 1; }
+  start_app
+  sleep 6
+  "$ui" shot panic-lock
+  not_found "$first_button" || { echo "panic test: no lock screen after the restart"; return 1; }
+  "$ui" key 7 8 9 0 ENTER
+  "$ui" wait "$first_button" 90 || { echo "panic test: the panic passcode did not return to the first screen"; return 1; }
+  "$ui" shot panic-first-screen
+  not_found paniktester || return 1
+  start_app
+  "$ui" wait "$first_button" 60 || { echo "panic test: a passcode is still asked after the panic"; return 1; }
+}
+
 # The search field and "Add list" next to it: at the bottom of the chat list, "Add list" above the field; at the top, below it.
 check_layout() {
   local layout=$1 field half
@@ -366,6 +415,7 @@ if [ "$cases" != onboarding ]; then
   "$ui" layout reachable
   check_layout reachable
   send_images
+  check "the panic passcode wipes the app back to its first screen" panic_test
 fi
 check "the app is running and logged no crash" app_running
 
