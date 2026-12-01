@@ -27,7 +27,8 @@ esac
 package=${APP_PACKAGE:-ru.ten.x017}
 export APP_PACKAGE=$package
 local_chat="seeded notes"
-search_field="Search or paste SimpleX link"
+# X 0.17: the app calls its links «ТЕНЬ» links (scripts/x017/rebrand_strings.py)
+search_field="Search or paste ТЕНЬ link"
 ui=$(dirname "$0")/ui
 fixtures=$(dirname "$0")/../../../tests/fixtures
 checks=$UI_OUT/checks.txt
