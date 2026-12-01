@@ -265,6 +265,15 @@ start_app() {
   adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
 }
 
+# Taps the digits of the passcode on the keypad, then the button.
+tap_code() {
+  local code=$1 i
+  for ((i = 0; i < ${#code}; i++)); do
+    "$ui" click-text "${code:i:1}" 5 || return 1
+  done
+  "$ui" click-text "$2" 5
+}
+
 panic_test() {
   local deadline step=app
   adb shell pm clear "$package" > /dev/null
@@ -291,7 +300,7 @@ panic_test() {
       "$ui" key 7 8 9 0 ENTER
       step=done
     elif [ "$step" = done ] && "$ui" find "Enter Passcode" > /dev/null 2>&1; then
-      "$ui" key 1 9 8 7 ENTER
+      tap_code 1987 Submit || true
       sleep 2
     elif "$ui" find "Accept" > /dev/null 2>&1; then
       "$ui" click-text "Accept"
@@ -304,7 +313,7 @@ panic_test() {
   sleep 6
   "$ui" shot panic-lock
   not_found "$first_button" || { echo "panic test: no lock screen after the restart"; return 1; }
-  "$ui" key 7 8 9 0 ENTER
+  tap_code 7890 Submit || { echo "panic test: no keypad on the lock screen"; return 1; }
   "$ui" wait "$first_button" 90 || { echo "panic test: the panic passcode did not return to the first screen"; return 1; }
   "$ui" shot panic-first-screen
   not_found paniktester || return 1
