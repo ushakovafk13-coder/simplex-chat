@@ -2345,6 +2345,13 @@ fun BoxScope.ChatItemsList(
       }
     }
 
+    // ТЕНЬ «Тишина»: only the contact's circle at the start of the chat, without the card
+    if (appPlatform.isAndroid) {
+      Box(Modifier.fillMaxWidth().padding(vertical = DEFAULT_PADDING), contentAlignment = Alignment.Center) {
+        ChatInfoImage(chatInfo, size = 64.dp, iconColor = MaterialTheme.colors.secondaryVariant.mixWith(MaterialTheme.colors.onBackground, 0.97f))
+      }
+      return
+    }
     Box(
       Modifier
         .clipChatItem()
