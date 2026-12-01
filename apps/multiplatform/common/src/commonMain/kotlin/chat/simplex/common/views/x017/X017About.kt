@@ -31,7 +31,6 @@ const val X017_UPSTREAM_URL = "https://github.com/simplex-chat/simplex-chat"
 
 @Composable
 fun X017AboutView() {
-  val uriHandler = LocalUriHandler.current
   ColumnWithScrollBar {
     AppBarTitle("О ТЕНИ")
     Image(
@@ -40,9 +39,10 @@ fun X017AboutView() {
       contentScale = ContentScale.FillWidth,
       modifier = Modifier.padding(horizontal = DEFAULT_PADDING * 3).padding(bottom = DEFAULT_PADDING).fillMaxWidth()
     )
+    // ТЕНЬ: what it is for and the version; the source is given to its users on request (AGPL v3)
     SectionView {
       Column(Modifier.padding(horizontal = DEFAULT_PADDING, vertical = DEFAULT_PADDING_HALF)) {
-        Text("Приватный мессенджер для своих. Без номеров телефонов и без постоянных идентификаторов.")
+        Text("Мессенджер для закрытого круга. Здесь нет номера телефона и почты: вас найдут только те, кого вы пригласили. Переписка зашифрована от телефона до телефона, сообщения исчезают.")
         Spacer(Modifier.height(8.dp))
         Row {
           Text("Версия: ", color = MaterialTheme.colors.secondary)
@@ -50,16 +50,6 @@ fun X017AboutView() {
         }
       }
     }
-    SectionDividerSpaced()
-    SectionView("Лицензия") {
-      SettingsActionItem(painterResource(MR.images.ic_code), "Исходный код ТЕНИ", { uriHandler.openUriCatching(X017_SOURCE_URL) }, textColor = MaterialTheme.colors.primary)
-      SettingsActionItem(painterResource(MR.images.ic_info), "Лицензия GNU AGPL v3", { uriHandler.openUriCatching(X017_LICENSE_URL) }, textColor = MaterialTheme.colors.primary)
-      SettingsActionItem(painterResource(MR.images.ic_info), "Исходный код SimpleX Chat", { uriHandler.openUriCatching(X017_UPSTREAM_URL) }, textColor = MaterialTheme.colors.primary)
-    }
-    SectionTextFooter(
-      "ТЕНЬ основана на открытом коде SimpleX Chat (© SimpleX Chat Ltd. и участники) и распространяется по лицензии GNU AGPL v3. " +
-        "Вы вправе получить исходный код этой версии, изменять и распространять его на условиях той же лицензии."
-    )
     SectionBottomSpacer()
   }
 }

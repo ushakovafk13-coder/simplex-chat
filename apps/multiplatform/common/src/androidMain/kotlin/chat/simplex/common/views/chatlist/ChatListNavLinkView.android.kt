@@ -29,7 +29,7 @@ actual fun ChatListNavLinkLayout(
     Row(
       modifier = Modifier
         .fillMaxWidth()
-        .padding(start = 8.dp, top = 8.dp, end = 12.dp, bottom = 8.dp),
+        .padding(start = 10.dp, top = 5.dp, end = 14.dp, bottom = 5.dp),
       verticalAlignment = Alignment.Top
     ) {
       chatLinkPreview()

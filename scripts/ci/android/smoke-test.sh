@@ -145,6 +145,11 @@ allow_notifications_and_accept() {
     if "$ui" find "Allow" > /dev/null 2>&1; then
       "$ui" shot notifications
       "$ui" click-text "Allow"
+    elif "$ui" find "Instant notifications" > /dev/null 2>&1; then
+      "$ui" click-text "OK" 5 || true
+    elif "$ui" find "Пароль на вход" > /dev/null 2>&1 || "$ui" find "Пароль паники" > /dev/null 2>&1; then
+      "$ui" shot passcode
+      "$ui" click-text "Cancel" 3 || "$ui" click-text "Отменить" 3 || true
     elif "$ui" find "Accept" > /dev/null 2>&1; then
       "$ui" shot network-commitments
       "$ui" click-text "Accept"
@@ -245,8 +250,75 @@ create_local_chat() {
   "$ui" wait "Invite members" 30
   "$ui" shot group-created
   "$ui" relaunch
-  "$ui" wait "$search_field" 30
+  "$ui" wait "$local_chat" 30
   "$ui" shot local-chat
+}
+
+not_found() {
+  ! "$ui" find "$1" > /dev/null 2>&1
+}
+
+# ТЕНЬ (X 0.17): from a cleared app, onboarding with a login passcode 1987 and a panic passcode 7890; after a restart the
+# panic passcode wipes the app back to its first screen, and the next start asks for no passcode.
+start_app() {
+  adb shell am force-stop "$package"
+  adb shell monkey -p "$package" -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
+}
+
+# Taps the digits of the passcode on the keypad, then the button.
+tap_code() {
+  local code=$1 i
+  for ((i = 0; i < ${#code}; i++)); do
+    "$ui" click-text "${code:i:1}" 5 || return 1
+  done
+  "$ui" click-text "$2" 5
+}
+
+panic_test() {
+  local deadline step=app
+  adb shell pm clear "$package" > /dev/null
+  start_app
+  first_screen || return 1
+  "$ui" click-text "Имя" 30
+  "$ui" type paniktester
+  "$ui" click-text "$first_button"
+  deadline=$((SECONDS + 150))
+  until "$ui" find "$empty_chats" > /dev/null 2>&1; do
+    if "$ui" find "Allow" > /dev/null 2>&1; then
+      "$ui" click-text "Allow"
+    elif "$ui" find "Instant notifications" > /dev/null 2>&1; then
+      "$ui" click-text "OK" 5 || true
+    elif [ "$step" = app ] && "$ui" find "Пароль на вход" > /dev/null 2>&1; then
+      "$ui" key 1 9 8 7 ENTER
+      sleep 2
+      "$ui" key 1 9 8 7 ENTER
+      step=panic
+    elif [ "$step" = panic ] && "$ui" find "Пароль паники" > /dev/null 2>&1; then
+      "$ui" shot panic-passcode
+      "$ui" key 7 8 9 0 ENTER
+      sleep 2
+      "$ui" key 7 8 9 0 ENTER
+      step=done
+    elif [ "$step" = done ] && "$ui" find "Enter Passcode" > /dev/null 2>&1; then
+      tap_code 1987 Submit || true
+      sleep 2
+    elif "$ui" find "Accept" > /dev/null 2>&1; then
+      "$ui" click-text "Accept"
+    fi
+    [ "$SECONDS" -lt "$deadline" ] || { echo "panic test: no chat list, passcode step $step"; return 1; }
+    sleep 1
+  done
+  [ "$step" = done ] || { echo "panic test: passcodes not set, step $step"; return 1; }
+  start_app
+  sleep 6
+  "$ui" shot panic-lock
+  not_found "$first_button" || { echo "panic test: no lock screen after the restart"; return 1; }
+  tap_code 7890 Submit || { echo "panic test: no keypad on the lock screen"; return 1; }
+  "$ui" wait "$first_button" 90 || { echo "panic test: the panic passcode did not return to the first screen"; return 1; }
+  "$ui" shot panic-first-screen
+  not_found paniktester || return 1
+  start_app
+  "$ui" wait "$first_button" 60 || { echo "panic test: a passcode is still asked after the panic"; return 1; }
 }
 
 # The search field and "Add list" next to it: at the bottom of the chat list, "Add list" above the field; at the top, below it.
@@ -260,8 +332,14 @@ check_layout() {
     check "reachable: the search field is in the bottom half" [ "${field:-0}" -gt "$half" ]
     check "reachable: \"Add list\" above the search field" above "Add list" "$search_field"
   else
+    # ТЕНЬ «Тишина»: no lists in the top layout, the search field opens from the loupe
+    check "top: no \"Add list\"" not_found "Add list"
+    "$ui" click-text "Поиск" 10
+    "$ui" wait "$search_field" 10
+    field=$(y_of "$search_field") || field=""
+    "$ui" shot "$layout-search"
     check "top: the search field is in the top half" [ "${field:-$((half * 2))}" -lt "$half" ]
-    check "top: \"Add list\" below the search field" above "$search_field" "Add list"
+    "$ui" click-text "Поиск" 10
   fi
 }
 
@@ -353,6 +431,7 @@ if [ "$cases" != onboarding ]; then
   "$ui" layout reachable
   check_layout reachable
   send_images
+  check "the panic passcode wipes the app back to its first screen" panic_test
 fi
 check "the app is running and logged no crash" app_running
 

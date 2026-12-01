@@ -608,7 +608,7 @@ fun ContactConnectionMenuItems(rhId: Long?, chatInfo: ChatInfo.ContactConnection
 @Composable
 private fun InvalidDataView() {
   Row {
-    ProfileImage(60.dp, null, MR.images.ic_account_circle_filled, MaterialTheme.colors.secondary, modifier = Modifier.centeredIn(72.dp))
+    ProfileImage(48.dp, null, MR.images.ic_account_circle_filled, MaterialTheme.colors.secondary, modifier = Modifier.centeredIn(56.dp))
     Column(
       modifier = Modifier
         .padding(horizontal = 8.dp)
@@ -622,7 +622,7 @@ private fun InvalidDataView() {
         fontWeight = FontWeight.Bold,
         color = Color.Red
       )
-      val height = with(LocalDensity.current) { 46.sp.toDp() }
+      val height = with(LocalDensity.current) { 40.sp.toDp() }
       Spacer(Modifier.height(height))
     }
   }

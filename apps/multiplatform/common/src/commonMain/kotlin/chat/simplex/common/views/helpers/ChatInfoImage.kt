@@ -236,7 +236,7 @@ fun showBadgeInfoAlert(name: String, badge: LocalBadge, uriHandler: UriHandler) 
         title = generalGetString(MR.strings.badge_unknown_key_title),
         text = generalGetString(MR.strings.badge_unknown_key_desc)
       )
-    badge.badge.badgeType is BadgeType.Investor ->
+    badge.badge.badgeType is BadgeType.Investor && !chat.simplex.common.views.x017.X017_NO_SIMPLEX_PROMO ->
       AlertManager.shared.showAlertDialog(
         title = title,
         text = String.format(generalGetString(MR.strings.badge_invested), name),

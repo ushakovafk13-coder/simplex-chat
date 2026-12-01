@@ -103,32 +103,26 @@ fun SettingsLayout(
     AppBarTitle(stringResource(MR.strings.your_settings))
     X017ProfileCard()
 
-    // X 0.17: own menu without SimpleX help, news, support and investment items
+    // ТЕНЬ (X 0.17): only chats, security, notifications, calls and about; no appearance, network, database,
+    // migration or SimpleX items
     SectionView {
-      SettingsActionItem(painterResource(MR.images.ic_lock), stringResource(MR.strings.your_privacy), showSettingsModal { PrivacySettingsView(it, showSettingsModal, setPerformLA) }, disabled = stopped)
-      SettingsActionItem(painterResource(MR.images.ic_light_mode), stringResource(MR.strings.appearance_settings), showSettingsModal { AppearanceView(it) })
-      if (appPlatform == AppPlatform.ANDROID) {
-        SettingsActionItem(painterResource(if (notificationsMode.value == NotificationsMode.OFF) MR.images.ic_bolt_off else MR.images.ic_bolt), stringResource(MR.strings.notifications), showSettingsModal { NotificationsSettingsView(it) }, disabled = stopped)
+      SettingsActionItemWithContent(painterResource(MR.images.ic_chat_bubble), "Чаты", showSettingsModal { X017ChatsSettingsView() }, disabled = stopped) {
+        Text(x017TtlText(chatModel.currentUser.value?.fullPreferences?.timedMessages?.ttl).removePrefix("Сообщения "), color = MaterialTheme.colors.secondary, fontSize = 14.sp, maxLines = 1)
       }
-      SettingsActionItem(painterResource(MR.images.ic_videocam), stringResource(MR.strings.settings_audio_video_calls), showSettingsModal { CallSettingsView(it, showModal) }, disabled = stopped)
+      SettingsActionItem(painterResource(MR.images.ic_lock), "Безопасность", showSettingsModal { X017SecurityView() }, disabled = stopped)
     }
     SectionDividerSpaced()
 
     SectionView {
-      DatabaseItem(encrypted, passphraseSaved, showSettingsModal { DatabaseView() }, stopped)
-      SettingsActionItem(painterResource(MR.images.ic_ios_share), stringResource(MR.strings.migrate_from_device_to_another_device), { withAuth(generalGetString(MR.strings.auth_open_migration_to_another_device), generalGetString(MR.strings.auth_log_in_using_credential)) { ModalManager.fullscreen.showCustomModal { close -> MigrateFromDeviceView(close) } } }, disabled = stopped)
-    }
-    SectionDividerSpaced()
-
-    SectionView(stringResource(MR.strings.advanced_settings)) {
-      SettingsActionItem(painterResource(MR.images.ic_wifi_tethering), stringResource(MR.strings.network_and_servers), showCustomModal { _, close -> NetworkAndServersView(close) }, disabled = stopped)
-      AppShutdownItem()
+      if (appPlatform == AppPlatform.ANDROID) {
+        X017NotificationsToggle(stopped)
+      }
+      X017CallsToggle(stopped)
     }
     SectionDividerSpaced()
 
     SectionView {
       SettingsActionItem(painterResource(MR.images.ic_info), "О ТЕНИ", showSettingsModal { X017AboutView() })
-      AppVersionItem(showVersion, versionInfo)
     }
     SectionBottomSpacer()
   }

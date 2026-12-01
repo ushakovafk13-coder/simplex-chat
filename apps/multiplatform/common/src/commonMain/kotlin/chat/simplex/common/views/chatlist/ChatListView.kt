@@ -486,7 +486,7 @@ private fun BoxScope.ChatListWithLoadingScreen(searchText: MutableState<TextFiel
     if (!chatModel.desktopNoUserNoRemote) {
       ChatList(searchText = searchText, listState)
     }
-    if (chatModel.chats.value.isEmpty() && !chatModel.switchingUsersAndHosts.value && !chatModel.desktopNoUserNoRemote) {
+    if (chatModel.chats.value.none { it.chatInfo !is ChatInfo.Local } && !chatModel.switchingUsersAndHosts.value && !chatModel.desktopNoUserNoRemote) {
       X017EmptyChats()
     }
   }
@@ -593,6 +593,18 @@ private fun ChatListToolbar(userPickerState: MutableStateFlow<AnimatedViewState>
       barButtons.add {
         Box(Modifier.padding(horizontal = DEFAULT_PADDING_HALF)) {
           CIFileViewScope.progressIndicator()
+        }
+      }
+    }
+
+    if (!oneHandUI.value && appPlatform.isAndroid) {
+      barButtons.add {
+        IconButton(onClick = { x017SearchOpen.value = !x017SearchOpen.value }) {
+          Icon(
+            painterResource(if (x017SearchOpen.value) MR.images.ic_close else MR.images.ic_search),
+            "Поиск",
+            tint = MaterialTheme.colors.onBackground
+          )
         }
       }
     }
@@ -1047,7 +1059,10 @@ private fun BoxScope.ChatList(searchText: MutableState<TextFieldValue>, listStat
   val searchShowingSimplexLink = remember { mutableStateOf(false) }
   val searchChatFilteredBySimplexLink = remember { mutableStateOf<Set<String>>(emptySet()) }
   val connectNameCandidate = remember { mutableStateOf<String?>(null) }
-  val chats = filteredChats(searchShowingSimplexLink, searchChatFilteredBySimplexLink, searchText.value.text, allChats.value.toList(), activeFilter.value)
+  // ТЕНЬ «Тишина»: no private notes in the list
+  val chats = filteredChats(searchShowingSimplexLink, searchChatFilteredBySimplexLink, searchText.value.text, allChats.value.filter { it.chatInfo !is ChatInfo.Local }, activeFilter.value)
+  val searchOpen = remember { x017SearchOpen }
+  LaunchedEffect(searchOpen.value) { if (!searchOpen.value) searchText.value = TextFieldValue("") }
   val topPaddingToContent = topPaddingToContent(false)
   val blankSpaceSize = if (oneHandUI.value) WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + AppBarHeight * fontSizeSqrtMultiplier else topPaddingToContent
   LazyColumnWithScrollBar(
@@ -1088,14 +1103,9 @@ private fun BoxScope.ChatList(searchText: MutableState<TextFieldValue>, listStat
             ChatListSearchBar(listState, searchText, searchShowingSimplexLink, searchChatFilteredBySimplexLink, connectNameCandidate)
             Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.ime))
           }
-        } else {
+        } else if (searchOpen.value || searchText.value.text.isNotEmpty()) {
+          // ТЕНЬ «Тишина»: the search field shows only after the loupe in the toolbar; no lists or tags
           ChatListSearchBar(listState, searchText, searchShowingSimplexLink, searchChatFilteredBySimplexLink, connectNameCandidate)
-          // top toolbar: search bar above, so on desktop the connect row goes above the tags
-          TagsOrConnectByName(searchText, connectNameCandidate) { candidate ->
-            ConnectByNameRow(candidate, searchText, connectNameCandidate, close = null)
-            Divider()
-            TagsView(searchText)
-          }
           Divider()
         }
       }
@@ -1166,7 +1176,7 @@ private fun BoxScope.ChatList(searchText: MutableState<TextFieldValue>, listStat
       } }
       ChatListNavLinkView(chat, nextChatSelected)
     }
-    if (!addressCreationCardShown.value) {
+    if (!X017_NO_SIMPLEX_PROMO && !addressCreationCardShown.value) {
       item {
         ChatListFeatureCards()
       }
@@ -1176,7 +1186,7 @@ private fun BoxScope.ChatList(searchText: MutableState<TextFieldValue>, listStat
       if (!oneHandUI.value) item { Spacer(Modifier.height(X017_GLASS_NAV_SPACE)) }
     }
   }
-  if (chats.isEmpty() && chatModel.chats.value.isNotEmpty()) {
+  if (chats.isEmpty() && chatModel.chats.value.any { it.chatInfo !is ChatInfo.Local }) {
     Box(Modifier.fillMaxSize().imePadding().padding(horizontal = DEFAULT_PADDING), contentAlignment = Alignment.Center) {
       NoChatsView(searchText = searchText)
     }

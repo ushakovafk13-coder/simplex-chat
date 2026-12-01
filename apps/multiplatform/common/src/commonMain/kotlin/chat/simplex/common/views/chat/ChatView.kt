@@ -2345,6 +2345,13 @@ fun BoxScope.ChatItemsList(
       }
     }
 
+    // ТЕНЬ «Тишина»: only the contact's circle at the start of the chat, without the card
+    if (appPlatform.isAndroid) {
+      Box(Modifier.fillMaxWidth().padding(vertical = DEFAULT_PADDING), contentAlignment = Alignment.Center) {
+        ChatInfoImage(chatInfo, size = 64.dp, iconColor = MaterialTheme.colors.secondaryVariant.mixWith(MaterialTheme.colors.onBackground, 0.97f))
+      }
+      return
+    }
     Box(
       Modifier
         .clipChatItem()
@@ -2359,7 +2366,8 @@ fun BoxScope.ChatItemsList(
           .padding(top = DEFAULT_PADDING)
           .background(MaterialTheme.appColors.receivedMessage)
       ) {
-        ChatInfoImage(chatInfo, size = alertProfileImageSize, iconColor = MaterialTheme.colors.secondaryVariant.mixWith(MaterialTheme.colors.onBackground, 0.97f), modifier = Modifier.padding(bottom = DEFAULT_PADDING_HALF))
+        // ТЕНЬ «Тишина»: a modest avatar at the start of the chat
+        ChatInfoImage(chatInfo, size = 64.dp, iconColor = MaterialTheme.colors.secondaryVariant.mixWith(MaterialTheme.colors.onBackground, 0.97f), modifier = Modifier.padding(bottom = DEFAULT_PADDING_HALF))
         val bannerBadge = chatInfo.nameBadge
         val uriHandler = LocalUriHandler.current
         Text(

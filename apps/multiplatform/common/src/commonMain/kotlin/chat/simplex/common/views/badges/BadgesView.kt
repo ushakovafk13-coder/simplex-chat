@@ -13,6 +13,10 @@ import chat.simplex.res.*
 
 @Composable
 fun BadgesView(modalManager: ModalManager, close: () -> Unit) {
+  if (chat.simplex.common.views.x017.X017_NO_SIMPLEX_PROMO) {
+    LaunchedEffect(Unit) { close() }
+    return
+  }
   val shownBadge = currentShownBadge()
   val purchaseState = BadgeStore.purchaseState(chatModel.currentUser.value?.userId)
   val unwindToDepth = remember { modalManager.openModalCount() }
@@ -54,5 +58,6 @@ fun CloseWhenSupportGivesWay(modalManager: ModalManager, unwindToDepth: Int) {
 
 // ModalManager.end, not start: every caller is in the chat, which on desktop is the right pane
 fun openBadgesView() {
+  if (chat.simplex.common.views.x017.X017_NO_SIMPLEX_PROMO) return
   ModalManager.end.showCustomModal(id = ModalViewId.BADGES) { close -> BadgesView(ModalManager.end, close) }
 }

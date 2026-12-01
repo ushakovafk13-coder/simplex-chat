@@ -87,8 +87,8 @@ fun ChatPreviewView(
       cInfo.chatViewName,
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
-      style = MaterialTheme.typography.h3,
-      fontWeight = FontWeight.Bold,
+      style = MaterialTheme.typography.h3.copy(fontSize = 16.5.sp),
+      fontWeight = FontWeight.SemiBold,
       color = color
     )
   }
@@ -157,8 +157,8 @@ fun ChatPreviewView(
             cInfo.nameBadge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.h3,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.h3.copy(fontSize = 16.5.sp),
+            fontWeight = FontWeight.SemiBold,
             color = color
           )
         }
@@ -235,13 +235,13 @@ fun ChatPreviewView(
         formattedText,
         toggleSecrets = false,
         linkMode = linkMode,
-        maxLines = 2,
+        maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         style = TextStyle(
           fontFamily = Inter,
-          fontSize = 15.sp,
+          fontSize = 14.sp,
           color = if (isInDarkTheme()) MessagePreviewDark else MessagePreviewLight,
-          lineHeight = 21.sp
+          lineHeight = 19.sp
         ),
         inlineContent = inlineTextContent,
         modifier = Modifier.fillMaxWidth()
@@ -290,13 +290,13 @@ fun ChatPreviewView(
         toggleSecrets = false,
         linkMode = linkMode,
         senderBold = true,
-        maxLines = 2,
+        maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         style = TextStyle(
           fontFamily = Inter,
-          fontSize = 15.sp,
+          fontSize = 14.sp,
           color = if (isInDarkTheme()) MessagePreviewDark else MessagePreviewLight,
-          lineHeight = 21.sp
+          lineHeight = 19.sp
         ),
         inlineContent = inlineTextContent,
         modifier = Modifier.fillMaxWidth(),
@@ -403,7 +403,7 @@ fun ChatPreviewView(
   Box(contentAlignment = Alignment.Center) {
     Row {
       Box(contentAlignment = Alignment.BottomEnd) {
-        ChatInfoImage(cInfo, size = 60.dp * fontSizeSqrtMultiplier, modifier = Modifier.centeredIn(72.dp * fontSizeSqrtMultiplier))
+        ChatInfoImage(cInfo, size = 48.dp * fontSizeSqrtMultiplier, modifier = Modifier.centeredIn(56.dp * fontSizeSqrtMultiplier))
         Box(Modifier.padding(end = 6.sp.toDp(), bottom = 6.sp.toDp())) {
           chatPreviewImageOverlayIcon()
         }
@@ -418,7 +418,7 @@ fun ChatPreviewView(
           val ts = getTimestampText(chat.chatItems.lastOrNull()?.takeIf { it.content !is CIContent.ChatBanner }?.meta?.itemTs ?: chat.chatInfo.chatTs)
           ChatListTimestampView(ts)
         }
-        Row(Modifier.heightIn(min = 46.sp.toDp()).fillMaxWidth()) {
+        Row(Modifier.heightIn(min = 40.sp.toDp()).fillMaxWidth()) {
           Row(Modifier.padding(top = 3.sp.toDp()).weight(1f)) {
             val activeVoicePreview: MutableState<(ActiveVoicePreview)?> = remember(chat.id) { mutableStateOf(null) }
             val chat = activeVoicePreview.value?.chat ?: chat
@@ -618,8 +618,8 @@ fun unreadCountStr(n: Int): String {
     // This should be the same font style as in title to make date located on the same line as title
     Text(
       " ",
-      style = MaterialTheme.typography.h3,
-      fontWeight = FontWeight.Bold,
+      style = MaterialTheme.typography.h3.copy(fontSize = 16.5.sp),
+      fontWeight = FontWeight.SemiBold,
     )
     Text(
       ts,

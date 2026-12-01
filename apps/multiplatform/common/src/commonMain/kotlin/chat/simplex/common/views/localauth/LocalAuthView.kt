@@ -12,7 +12,9 @@ import chat.simplex.common.views.onboarding.OnboardingStage
 import chat.simplex.common.platform.*
 import chat.simplex.common.views.database.*
 import chat.simplex.res.*
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 
 @Composable
 fun LocalAuthView(m: ChatModel, authRequest: LocalAuthRequest) {
@@ -68,6 +70,27 @@ private fun deleteStorageAndRestart(m: ChatModel, password: String, completed: (
         chatCloseStore(ctrl)
       }
       deleteChatDatabaseFilesAndState()
+      if (chat.simplex.common.views.x017.X017_NO_SIMPLEX_PROMO) {
+        // ТЕНЬ (X 0.17): after the panic passcode the app looks just installed: no profile, no passcode,
+        // and the first start asks for a name again
+        ksAppPassword.remove()
+        ksSelfDestructPassword.remove()
+        ntfManager.cancelAllNotifications()
+        val prefs = m.controller.appPrefs
+        prefs.selfDestruct.set(false)
+        prefs.selfDestructDisplayName.set(null)
+        prefs.performLA.set(false)
+        m.showAuthScreen.value = false
+        reinitChatController()
+        withContext(Dispatchers.Main) { m.chatsContext.updateChats(emptyList()) }
+        m.chatId.value = null
+        prefs.onboardingStage.set(OnboardingStage.Step1_SimpleXInfo)
+        ModalManager.closeAllModalsEverywhere()
+        AlertManager.shared.hideAllAlerts()
+        AlertManager.privacySensitive.hideAllAlerts()
+        completed(LAResult.Success)
+        return@withLongRunningApi
+      }
       ksAppPassword.set(password)
       ksSelfDestructPassword.remove()
       ntfManager.cancelAllNotifications()

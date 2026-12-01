@@ -284,17 +284,25 @@ jobs:
           cp "android/build/intermediates/apk/foss/debug/$APK" "$RUNNER_TEMP/apk"
           ls -la "$RUNNER_TEMP/apk"
           unzip -l "$RUNNER_TEMP/apk/$APK" | grep -E ' lib/'
+          # ТЕНЬ (X 0.17): the phone gets the same build without the debug flag, so Android compiles it ahead of time and
+          # Compose runs without its debug checks; the smoke test keeps the debuggable APK, whose preferences run-as reaches
+          echo "debuggable=false" >> local.properties
+          ./gradlew --no-daemon --console=plain -Psimplex.assets.dir=../../assets -Pandroid.injected.build.abi=arm64-v8a -Pandroid.injected.testOnly=false :android:assembleFossDebug
+          mkdir -p "$RUNNER_TEMP/fast"
+          cp "android/build/intermediates/apk/foss/debug/$APK" "$RUNNER_TEMP/fast"
 
       # ТЕНЬ (X 0.17): what a phone's package installer checks, printed for each built APK
       - name: Inspect APK
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: |
           bt=$(ls -d /usr/local/lib/android/sdk/build-tools/* | sort -V | tail -1)
-          apk="$RUNNER_TEMP/apk/$APK"
+          for apk in "$RUNNER_TEMP/apk/$APK" "$RUNNER_TEMP/fast/$APK"; do
+          echo "== $apk"
           "$bt/aapt2" dump badging "$apk" | grep -E "^(package|sdkVersion|targetSdkVersion|application-debuggable|testOnly|native-code)" || true
           "$bt/aapt2" dump xmltree --file AndroidManifest.xml "$apk" | grep -iE "testOnly|extractNativeLibs|debuggable|package=" || true
           "$bt/apksigner" verify --verbose "$apk" | head -8 || true
           "$bt/zipalign" -c -v -P 16 4 "$apk" | grep -E "lib/|Verification" | head -20 || true
+          done
 
       - name: Upload app
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
@@ -314,7 +322,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="ten-build-${{ github.run_number }}"
-          cp "$RUNNER_TEMP/apk/$APK" "$RUNNER_TEMP/ten.apk"
+          cp "$RUNNER_TEMP/fast/$APK" "$RUNNER_TEMP/ten.apk"
           gh release create "$tag" "$RUNNER_TEMP/ten.apk" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "ТЕНЬ, сборка ${{ github.run_number }} (${GITHUB_REF_NAME})" \
             --notes "Ветка ${GITHUB_REF_NAME}, коммит ${GITHUB_SHA::7}. Перед установкой удалите старую ТЕНЬ."
