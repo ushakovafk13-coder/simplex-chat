@@ -302,6 +302,7 @@ fun X017ProfileCard() {
       .padding(horizontal = DEFAULT_PADDING, vertical = 8.dp)
       .fillMaxWidth()
       .x017Glass()
+      .clickable { ModalManager.start.showCustomModal { close -> chat.simplex.common.views.usersettings.UserProfileView(chatModel, close) } }
       .padding(14.dp),
     verticalAlignment = Alignment.CenterVertically
   ) {
@@ -309,7 +310,7 @@ fun X017ProfileCard() {
     Spacer(Modifier.width(12.dp))
     Column(Modifier.weight(1f)) {
       Text(user.displayName, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-      Text("Вас найдут только по приглашению", color = X017GlassMute, fontSize = 13.sp, maxLines = 1)
+      Text("Имя и фото", color = X017GlassMute, fontSize = 13.sp, maxLines = 1)
     }
     Box(
       Modifier
