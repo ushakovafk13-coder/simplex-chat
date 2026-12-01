@@ -145,6 +145,8 @@ allow_notifications_and_accept() {
     if "$ui" find "Allow" > /dev/null 2>&1; then
       "$ui" shot notifications
       "$ui" click-text "Allow"
+    elif "$ui" find "Instant notifications" > /dev/null 2>&1; then
+      "$ui" click-text "OK" 5 || true
     elif "$ui" find "Пароль на вход" > /dev/null 2>&1 || "$ui" find "Пароль паники" > /dev/null 2>&1; then
       "$ui" shot passcode
       "$ui" click-text "Cancel" 3 || "$ui" click-text "Отменить" 3 || true
@@ -275,6 +277,8 @@ panic_test() {
   until "$ui" find "$empty_chats" > /dev/null 2>&1; do
     if "$ui" find "Allow" > /dev/null 2>&1; then
       "$ui" click-text "Allow"
+    elif "$ui" find "Instant notifications" > /dev/null 2>&1; then
+      "$ui" click-text "OK" 5 || true
     elif [ "$step" = app ] && "$ui" find "Пароль на вход" > /dev/null 2>&1; then
       "$ui" key 1 9 8 7 ENTER
       sleep 2
