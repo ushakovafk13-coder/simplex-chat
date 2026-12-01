@@ -38,7 +38,8 @@ PATH=${ANDROID_HOME:?ANDROID_HOME must be the SDK from install-sdk.sh}/platform-
 package=${APP_PACKAGE:-ru.ten.x017}
 prefs_file=chat.simplex.app.SIMPLEX_APP_PREFS.xml
 # the button that opens New chat, in the toolbar or floating, whenever the chat list shows
-chat_list_button="Start new chat"
+# ТЕНЬ «Стекло»: the floating bar's «+» replaces the new chat button
+chat_list_button="Пригласить"
 state=${UI_STATE:-${RUNNER_TEMP:-/tmp}/ui}
 here=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$UI_OUT" "$state"
