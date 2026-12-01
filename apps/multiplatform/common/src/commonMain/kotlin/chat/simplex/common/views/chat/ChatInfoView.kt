@@ -581,6 +581,11 @@ fun ChatInfoLayout(
       }
     }
 
+    if (contact.ready && contact.active) {
+      Spacer(Modifier.height(DEFAULT_PADDING))
+      X017BlackRoomCard(chat.remoteHostId, contact, close)
+    }
+
     SectionDividerSpaced()
 
     if (customUserProfile != null) {
@@ -599,7 +604,6 @@ fun ChatInfoLayout(
           VerifyCodeButton(contact.verified, verifyClicked)
         }
         ContactPreferencesButton(openPreferences)
-        X017BlackRoomButton(chat.remoteHostId, contact, close)
         SendReceiptsOption(currentUser, sendReceipts, setSendReceipts)
         if (cStats != null && cStats.ratchetSyncAllowed) {
           SynchronizeConnectionButton(syncContactConnection)

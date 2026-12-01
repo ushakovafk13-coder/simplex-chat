@@ -45,6 +45,8 @@ fun ModalView(
     val bgOverride = if (cardScreen) canvasColorForCurrentTheme() else if (background != Color.Unspecified) background else null
     CompositionLocalProvider(LocalCardScreen provides cardScreen) {
     Box(Modifier.themedBackground(bgLayerSize = LocalAppBarHandler.current?.backgroundGraphicsLayerSize, bgLayer = LocalAppBarHandler.current?.backgroundGraphicsLayer, overrideColor = bgOverride)) {
+      // ТЕНЬ «Стекло»: graphite ground with light patches under the glass cards
+      if (cardScreen && !MaterialTheme.colors.isLight) chat.simplex.common.views.x017.X017GlassBackground()
       Box(modifier = modifier) {
         content()
       }

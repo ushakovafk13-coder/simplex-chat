@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import chat.simplex.common.platform.onRightClick
 import chat.simplex.common.platform.windowWidth
 import chat.simplex.common.ui.theme.*
+import chat.simplex.common.views.x017.x017Glass
 import chat.simplex.common.views.helpers.*
 import chat.simplex.common.views.onboarding.SelectableCard
 import chat.simplex.common.views.usersettings.SettingsActionItemWithContent
@@ -43,7 +44,8 @@ private fun CardColumnLayout(
   cardShape: Shape = SectionCardShape,
   content: @Composable () -> Unit
 ) {
-  val dividerColor = canvasColorForCurrentTheme()
+  val glass = !MaterialTheme.colors.isLight
+  val dividerColor = if (glass) chat.simplex.common.views.x017.X017GlassEdge else canvasColorForCurrentTheme()
   val dividerPx = with(LocalDensity.current) { 2.dp.toPx() }
   val childBottoms = remember { mutableListOf<Float>() }
   Layout(
@@ -51,8 +53,10 @@ private fun CardColumnLayout(
     modifier = Modifier
       .padding(horizontal = CARD_PADDING)
       .fillMaxWidth()
-      .clip(cardShape)
-      .background(sectionCardColor())
+      .then(
+        if (glass) Modifier.x017Glass(if (cardShape == SectionCardShape) RoundedCornerShape(22.dp) else cardShape)
+        else Modifier.clip(cardShape).background(sectionCardColor())
+      )
       .padding(contentPadding)
       .drawBehind {
         for (i in 0 until childBottoms.size - 1) {

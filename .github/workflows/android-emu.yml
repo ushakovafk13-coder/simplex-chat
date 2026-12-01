@@ -210,6 +210,9 @@ jobs:
     if: ${{ !cancelled() && !failure() && needs.plan.result == 'success' && needs.core.result != 'cancelled' && needs.backend.result != 'cancelled' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 75
+    # ТЕНЬ (X 0.17): write access only to publish the APK as a pre-release
+    permissions:
+      contents: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -302,6 +305,20 @@ jobs:
           compression-level: 0
           retention-days: 14
           if-no-files-found: error
+
+      # ТЕНЬ (X 0.17): the APK as a plain file on a pre-release, so a phone downloads it directly, without a zip or a
+      # GitHub sign-in, and resumes a broken download
+      - name: Publish APK as a pre-release
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="ten-build-${{ github.run_number }}"
+          cp "$RUNNER_TEMP/apk/$APK" "$RUNNER_TEMP/ten.apk"
+          gh release create "$tag" "$RUNNER_TEMP/ten.apk" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "ТЕНЬ, сборка ${{ github.run_number }} (${GITHUB_REF_NAME})" \
+            --notes "Ветка ${GITHUB_REF_NAME}, коммит ${GITHUB_SHA::7}. Перед установкой удалите старую ТЕНЬ."
+          echo "APK: https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/ten.apk" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Check core imports
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}

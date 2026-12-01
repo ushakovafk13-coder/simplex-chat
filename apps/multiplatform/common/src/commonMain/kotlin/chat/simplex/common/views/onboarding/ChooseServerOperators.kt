@@ -290,7 +290,7 @@ private fun SetOperatorsButton(enabled: Boolean, close: () -> Unit) {
   )
 }
 
-private fun acceptConditions(selectedOperatorIds: Set<Long>) {
+internal fun acceptConditions(selectedOperatorIds: Set<Long>) {
   withBGApi {
     val conditionsId = chatModel.conditions.value.currentConditions.conditionsId
     val r = chatController.acceptConditions(chatModel.remoteHostId(), conditionsId = conditionsId, operatorIds = selectedOperatorIds.toList())

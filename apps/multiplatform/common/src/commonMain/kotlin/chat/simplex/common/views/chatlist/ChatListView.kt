@@ -47,7 +47,7 @@ import chat.simplex.common.views.newchat.*
 import chat.simplex.common.views.onboarding.*
 import chat.simplex.common.views.usersettings.*
 import chat.simplex.res.*
-import chat.simplex.common.views.x017.X017_NO_SIMPLEX_PROMO
+import chat.simplex.common.views.x017.*
 import dev.icerock.moko.resources.ImageResource
 import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.*
@@ -140,7 +140,7 @@ private fun showNewChatSheet(oneHandUI: State<Boolean>) {
           close()
         }
       }
-      NewChatSheet(rh = chatModel.currentRemoteHost.value, close)
+      X017InviteView(close)
       DisposableEffect(Unit) {
         onDispose {
           chatModel.newChatSheetVisible.value = false
@@ -264,6 +264,7 @@ fun ChatListView(chatModel: ChatModel, userPickerState: MutableStateFlow<Animate
   val searchText = rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue("")) }
   val listState = rememberLazyListState(lazyListState.first, lazyListState.second)
   Box(Modifier.fillMaxSize()) {
+    X017GlassBackground()
     if (oneHandUI.value) {
       ChatListWithLoadingScreen(searchText, listState)
       Column(Modifier.align(Alignment.BottomCenter)) {
@@ -285,7 +286,12 @@ fun ChatListView(chatModel: ChatModel, userPickerState: MutableStateFlow<Animate
         )
       }
       if (searchText.value.text.isEmpty() && !chatModel.desktopNoUserNoRemote && chatModel.chatRunning.value == true) {
-        NewChatSheetFloatingButton(oneHandUI, stopped)
+        X017GlassNav(
+          stopped,
+          onChats = {},
+          onInvite = { showNewChatSheet(oneHandUI) },
+          onSettings = { ModalManager.start.showModalCloseable(cardScreen = true) { close -> SettingsView(chatModel, setPerformLA, close) } }
+        )
       }
     }
   }
@@ -475,13 +481,13 @@ private fun BoxScope.ChatListWithLoadingScreen(searchText: MutableState<TextFiel
   if (chatModel.chatRunning.value == null) {
     Text(stringResource(MR.strings.loading_chats), Modifier.align(Alignment.Center), color = MaterialTheme.colors.secondary)
   } else if (shouldShowOnboarding()) {
-    if (appPlatform.isAndroid) AndroidOnboardingCards()
+    if (appPlatform.isAndroid) X017EmptyChats()
   } else {
     if (!chatModel.desktopNoUserNoRemote) {
       ChatList(searchText = searchText, listState)
     }
     if (chatModel.chats.value.isEmpty() && !chatModel.switchingUsersAndHosts.value && !chatModel.desktopNoUserNoRemote) {
-      Text(stringResource(MR.strings.you_have_no_chats), Modifier.align(Alignment.Center), color = MaterialTheme.colors.secondary)
+      X017EmptyChats()
     }
   }
 }
@@ -1167,6 +1173,7 @@ private fun BoxScope.ChatList(searchText: MutableState<TextFieldValue>, listStat
     }
     if (appPlatform.isAndroid) {
       item { Spacer(if (oneHandUI.value) Modifier.windowInsetsTopHeight(WindowInsets.statusBars) else Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars)) }
+      if (!oneHandUI.value) item { Spacer(Modifier.height(X017_GLASS_NAV_SPACE)) }
     }
   }
   if (chats.isEmpty() && chatModel.chats.value.isNotEmpty()) {

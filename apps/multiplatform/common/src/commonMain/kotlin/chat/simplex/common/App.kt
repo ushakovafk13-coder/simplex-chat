@@ -35,6 +35,7 @@ import chat.simplex.common.views.helpers.ModalManager.Companion.fromEndToStartTr
 import chat.simplex.common.views.helpers.ModalManager.Companion.fromStartToEndTransition
 import chat.simplex.common.views.localauth.VerticalDivider
 import chat.simplex.common.views.newchat.*
+import chat.simplex.common.views.x017.*
 import chat.simplex.common.views.onboarding.*
 import chat.simplex.common.views.usersettings.*
 import chat.simplex.res.*
@@ -190,14 +191,15 @@ fun MainScreen() {
           ) { state ->
             when (state) {
               OnboardingStage.OnboardingComplete -> {}
-              OnboardingStage.Step1_SimpleXInfo -> SimpleXInfo(chatModel, onboarding = true)
-              OnboardingStage.Step2_CreateProfile -> CreateFirstProfile(chatModel) {}
+              // ТЕНЬ «Стекло»: name only, then the default servers and notifications are set up automatically
+              OnboardingStage.Step1_SimpleXInfo,
+              OnboardingStage.Step2_CreateProfile -> X017FirstRun(chatModel)
               OnboardingStage.LinkAMobile -> LinkAMobile()
               OnboardingStage.Step2_5_SetupDatabasePassphrase -> SetupDatabasePassphrase(chatModel)
               OnboardingStage.Step3_ChooseServerOperators,
               OnboardingStage.Step3_CreateSimpleXAddress,
-              OnboardingStage.Step4_SetNotificationsMode -> YourNetworkView(chatModel)
-              OnboardingStage.Step4_NetworkCommitments -> OnboardingConditionsView(chatModel)
+              OnboardingStage.Step4_SetNotificationsMode,
+              OnboardingStage.Step4_NetworkCommitments -> X017AutoSetup(chatModel)
             }
           }
         }
