@@ -79,6 +79,17 @@ fun BoxScope.X017GlassNav(stopped: Boolean, onChats: () -> Unit, onInvite: () ->
     ) {
       Icon(painterResource(MR.images.ic_add), "Пригласить", Modifier.size(26.dp), tint = X017GlassOnStrong)
     }
+    Box(
+      Modifier
+        .size(46.dp)
+        .clip(CircleShape)
+        .background(Color.Black)
+        .border(1.dp, Color(0x55FFFFFF), CircleShape)
+        .clickable(enabled = !stopped) { x017ShowRoomPicker() },
+      contentAlignment = Alignment.Center
+    ) {
+      Icon(painterResource(MR.images.ic_lock), X017BlackRoom.NAME, Modifier.size(20.dp), tint = Color.White)
+    }
     X017NavButton(painterResource(MR.images.ic_settings), "Настройки", selected = false, onSettings)
   }
 }
@@ -315,3 +326,97 @@ fun X017ProfileCard() {
 
 /** Chat list «Тишина»: the search field opens from the loupe in the toolbar. */
 val x017SearchOpen = androidx.compose.runtime.mutableStateOf(false)
+
+private fun x017ShowRoomPicker() {
+  ModalManager.start.showCustomModal { close -> X017RoomPicker(close) }
+}
+
+/** Black Room from the main screen: who and for how long, then the invitation. */
+@Composable
+private fun X017RoomPicker(close: () -> Unit) {
+  val contacts = chatModel.chats.value.mapNotNull { (it.chatInfo as? chat.simplex.common.model.ChatInfo.Direct)?.contact }
+    .filter { it.ready && it.active && !it.chatDeleted }
+  val selected = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(contacts.firstOrNull()?.contactId) }
+  val duration = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(X017BlackRoom.DURATIONS[1]) }
+  val contact = contacts.firstOrNull { it.contactId == selected.value }
+  Column(Modifier.fillMaxSize().background(Color.Black).systemBarsPadding().padding(horizontal = 20.dp)) {
+    Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+      Text(X017BlackRoom.NAME, Modifier.weight(1f), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+      Box(Modifier.size(40.dp).clip(CircleShape).clickable(onClick = close), contentAlignment = Alignment.Center) {
+        Icon(painterResource(MR.images.ic_close), "Закрыть", Modifier.size(22.dp), tint = Color.White)
+      }
+    }
+    Text(
+      "Собеседник получит приглашение. Таймер пойдёт, когда войдёте оба. Потом всё в комнате удалится у обоих.",
+      color = X017GlassMute, fontSize = 14.sp, lineHeight = 19.sp
+    )
+    Spacer(Modifier.height(18.dp))
+    Text("С кем", color = X017GlassMute, fontSize = 13.sp)
+    Spacer(Modifier.height(6.dp))
+    if (contacts.isEmpty()) {
+      Text("Пока не с кем: сначала пригласите человека через «+».", Modifier.weight(1f), color = Color.White, fontSize = 15.sp)
+    } else {
+      androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f)) {
+        items(contacts.size) { i ->
+          val c = contacts[i]
+          val on = c.contactId == selected.value
+          Row(
+            Modifier
+              .fillMaxWidth()
+              .padding(vertical = 2.dp)
+              .clip(RoundedCornerShape(14.dp))
+              .background(if (on) Color(0x1FFFFFFF) else Color.Transparent)
+              .clickable { selected.value = c.contactId }
+              .padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+          ) {
+            ProfileImage(40.dp, c.image)
+            Spacer(Modifier.width(12.dp))
+            Text(c.chatViewName, Modifier.weight(1f), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+            if (on) Icon(painterResource(MR.images.ic_check), null, Modifier.size(20.dp), tint = Color.White)
+          }
+        }
+      }
+    }
+    Spacer(Modifier.height(12.dp))
+    Text("На сколько", color = X017GlassMute, fontSize = 13.sp)
+    Spacer(Modifier.height(6.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      X017BlackRoom.DURATIONS.forEach { d ->
+        val on = d == duration.value
+        Box(
+          Modifier
+            .weight(1f)
+            .height(44.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (on) X017GlassStrong else Color(0x1FFFFFFF))
+            .clickable { duration.value = d },
+          contentAlignment = Alignment.Center
+        ) {
+          Text("${d / 60} мин", color = if (on) X017GlassOnStrong else Color.White, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        }
+      }
+    }
+    Spacer(Modifier.height(14.dp))
+    Box(
+      Modifier
+        .fillMaxWidth()
+        .height(52.dp)
+        .clip(RoundedCornerShape(18.dp))
+        .background(if (contact != null) X017GlassStrong else Color(0x1FFFFFFF))
+        .clickable(enabled = contact != null) {
+          if (contact != null) {
+            close()
+            X017BlackRoom.create(chatModel.remoteHostId(), contact, duration.value)
+          }
+        },
+      contentAlignment = Alignment.Center
+    ) {
+      Text(
+        if (contact != null) "Пригласить: ${contact.chatViewName}" else "Выберите собеседника",
+        color = if (contact != null) X017GlassOnStrong else X017GlassMute, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1
+      )
+    }
+    Spacer(Modifier.height(16.dp))
+  }
+}

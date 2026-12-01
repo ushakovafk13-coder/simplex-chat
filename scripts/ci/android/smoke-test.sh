@@ -245,8 +245,12 @@ create_local_chat() {
   "$ui" wait "Invite members" 30
   "$ui" shot group-created
   "$ui" relaunch
-  "$ui" wait "$search_field" 30
+  "$ui" wait "$local_chat" 30
   "$ui" shot local-chat
+}
+
+not_found() {
+  ! "$ui" find "$1" > /dev/null 2>&1
 }
 
 # The search field and "Add list" next to it: at the bottom of the chat list, "Add list" above the field; at the top, below it.
@@ -260,8 +264,14 @@ check_layout() {
     check "reachable: the search field is in the bottom half" [ "${field:-0}" -gt "$half" ]
     check "reachable: \"Add list\" above the search field" above "Add list" "$search_field"
   else
+    # ТЕНЬ «Тишина»: no lists in the top layout, the search field opens from the loupe
+    check "top: no \"Add list\"" not_found "Add list"
+    "$ui" click-text "Поиск" 10
+    "$ui" wait "$search_field" 10
+    field=$(y_of "$search_field") || field=""
+    "$ui" shot "$layout-search"
     check "top: the search field is in the top half" [ "${field:-$((half * 2))}" -lt "$half" ]
-    check "top: \"Add list\" below the search field" above "$search_field" "Add list"
+    "$ui" click-text "Поиск" 10
   fi
 }
 
