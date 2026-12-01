@@ -209,7 +209,7 @@ private fun X017PasscodeStep(
 }
 
 /** Fewer traces for a new profile: no delivery receipts, and messages in new chats disappear after 30 minutes. */
-private suspend fun x017PrivacyDefaults(chatModel: ChatModel) {
+internal suspend fun x017PrivacyDefaults(chatModel: ChatModel) {
   val prefs = ChatController.appPrefs
   val user = chatModel.currentUser.value ?: return
   try {

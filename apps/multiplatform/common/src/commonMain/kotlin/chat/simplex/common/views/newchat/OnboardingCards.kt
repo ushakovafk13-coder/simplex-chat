@@ -68,7 +68,8 @@ fun bannerBadgeAlert(): BadgeAlert? {
 
 // false until the badge state loads: if the pitch rendered before that, it would lock the slot, and a supporter's badge
 // arriving a moment later would hide it, leaving the slot empty for the session
-fun noShownBadge(): Boolean =
+// ТЕНЬ (X 0.17): no SimpleX supporter badges, so nothing offers one
+fun noShownBadge(): Boolean = !chat.simplex.common.views.x017.X017_NO_SIMPLEX_PROMO &&
   BadgeModel.badgeState.value?.shown != true && BadgeModel.isCurrent(chatModel.remoteHostId(), chatModel.currentUser.value?.userId)
 
 fun hasConversations(chats: List<Chat>): Boolean =

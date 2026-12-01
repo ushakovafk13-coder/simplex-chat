@@ -89,6 +89,8 @@ private fun deleteStorageAndRestart(m: ChatModel, password: String, completed: (
       m.controller.appPrefs.onboardingStage.set(OnboardingStage.OnboardingComplete)
       if (createdUser != null) {
         m.controller.startChat(createdUser)
+        // ТЕНЬ (X 0.17): the empty profile after the panic passcode gets the same defaults as a new one
+        chat.simplex.common.views.x017.x017PrivacyDefaults(m)
       }
       ModalManager.closeAllModalsEverywhere()
       AlertManager.shared.hideAllAlerts()
